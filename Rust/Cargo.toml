@@ -1,0 +1,20 @@
+[package]
+name = "grainlift"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+cranelift-object = "0.134.3"
+cranelift-module = "0.134.3"
+cranelift-codegen = "0.134.3"
+cranelift-frontend = "0.134.3"
+target-lexicon = "0.13.5"
+
+[profile.release]
+panic = "unwind"
+ 
+[build-dependencies]
+cbindgen = "0.29"

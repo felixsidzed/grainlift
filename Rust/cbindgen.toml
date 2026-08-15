@@ -1,0 +1,29 @@
+language = "C"
+
+header = "/* auto-generated with cbindgen. MIT License */"
+pragma_once = true
+cpp_compat = true
+
+braces = "SameLine"
+line_length = 150
+tab_width = 4
+documentation = true
+documentation_style = "auto"
+documentation_length = "full"
+line_endings = "Native"
+
+sort_by = "Name"
+usize_is_size_t = true
+
+[fn]
+args = "auto"
+rename_args = "CamelCase"
+
+[enum]
+enum_class = true
+
+[parse]
+parse_deps = false
+
+[parse.expand]
+crates = ["grainlift"]
