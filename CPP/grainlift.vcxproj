@@ -26,7 +26,7 @@
     <ClCompile Include="src\Function.cpp" />
     <ClCompile Include="src\FunctionBuilder.cpp" />
     <ClCompile Include="src\ISA.cpp" />
-    <ClCompile Include="src\Module.cpp" />
+    <ClCompile Include="src\ObjectModule.cpp" />
     <ClCompile Include="src\Signature.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -38,7 +38,7 @@
     <ClInclude Include="include\FunctionBuilder.h" />
     <ClInclude Include="grainlift-cpp.h" />
     <ClInclude Include="include\ISA.h" />
-    <ClInclude Include="include\Module.h" />
+    <ClInclude Include="include\ObjectModule.h" />
     <ClInclude Include="include\Signature.h" />
     <ClInclude Include="include\Types.h" />
   </ItemGroup>
@@ -51,7 +51,7 @@
     <ProjectGuid>{dbd48cce-7d0f-4215-a04b-b8ac0dbfdc95}</ProjectGuid>
     <RootNamespace>grainlift</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
-    <ProjectName>grainlift</ProjectName>
+    <ProjectName>grainlift-cpp</ProjectName>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">

@@ -25,4 +25,13 @@ namespace GRAINLIFT_NS {
 	}
 
 	uint8_t ISA::pointerBits() const { return grainlift_isa_pointer_bits(raw); }
+
+	std::string ISA::display() const {
+		char* s = grainlift_display_isa(raw);
+		if (!s)
+			return {};
+		std::string result(s);
+		grainlift_string_free(s);
+		return result;
+	}
 }

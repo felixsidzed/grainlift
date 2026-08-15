@@ -17,6 +17,8 @@ namespace GRAINLIFT_NS {
 		Flags(Flags&& other) noexcept;
 		Flags &operator=(const Flags&) = delete;
 		Flags &operator=(Flags&& other) noexcept;
+
+		std::string display() const;
 	};
 
 	class FlagsBuilder {

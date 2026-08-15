@@ -12,7 +12,7 @@ use crate::codegen::grainliftContext;
 use crate::{GrainliftErrorCode, ffi_fn};
 use crate::ir::{grainliftFuncRef, grainliftFunctionBuilder, grainliftSignature};
 
-define_handle!(grainliftModule, ObjectModule);
+define_handle!(grainliftObjectModule, ObjectModule);
 define_handle!(grainliftObjectBuilder, ObjectBuilder);
 define_handle!(grainliftObjectProduct, ObjectProduct);
 define_handle!(grainliftDataIdDescription, DataDescription);
@@ -103,8 +103,8 @@ fn grainlift_data_desc_set_segment_section(d: *mut grainliftDataIdDescription, s
 	GrainliftErrorCode::Ok
 });
 
-macro_rules! module { ($m:expr) => { (&mut grainliftModule::from_ptr($m)) }; }
 macro_rules! sig { ($s:expr) => { (&mut grainliftSignature::from_ptr($s)) }; }
+macro_rules! module { ($m:expr) => { (&mut grainliftObjectModule::from_ptr($m)) }; }
 macro_rules! func_builder { ($b:expr) => { (&mut grainliftFunctionBuilder::from_ptr($b)) }; }
 
 ffi_fn!(/// * `isa` - non-null, transfers ownership
@@ -129,22 +129,22 @@ pub unsafe extern "C" fn grainlift_object_builder_free(ob: *mut grainliftObjectB
 
 ffi_fn!(/// * `builder` - non-null, transfers ownership
 /// * result must be freed with `grainlift_module_free`.
-fn grainlift_module_new(builder: *mut grainliftObjectBuilder) -> *mut grainliftModule {
+fn grainlift_module_new(builder: *mut grainliftObjectBuilder) -> *mut grainliftObjectModule {
 	if builder.is_null() { return std::ptr::null_mut(); }
 	match ObjectModule::new(grainliftObjectBuilder::take_ptr(builder)) {
-		m => grainliftModule::into_ptr(m),
+		m => grainliftObjectModule::into_ptr(m),
 	}
 });
 
 /// * `m` - non-null, transfers ownership
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn grainlift_module_free(m: *mut grainliftModule) {
-	unsafe { grainliftModule::free_ptr(m) };
+pub unsafe extern "C" fn grainlift_module_free(m: *mut grainliftObjectModule) {
+	unsafe { grainliftObjectModule::free_ptr(m) };
 }
 
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `name` - non-null, valid null-terminated UTF-8 string
-fn grainlift_module_declare_data(m: *mut grainliftModule, name: *const c_char, linkage: GrainliftLinkage, writable: bool, tls: bool) -> grainliftDataId {
+fn grainlift_module_declare_data(m: *mut grainliftObjectModule, name: *const c_char, linkage: GrainliftLinkage, writable: bool, tls: bool) -> grainliftDataId {
 	if m.is_null() || name.is_null() { return grainliftDataId::default(); }
 	let name = match CStr::from_ptr(name).to_str() { Ok(s) => s, Err(_) => return grainliftDataId::default() };
 	match module!(m).declare_data(name, linkage.into(), writable, tls) {
@@ -155,7 +155,7 @@ fn grainlift_module_declare_data(m: *mut grainliftModule, name: *const c_char, l
 
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `b` - non-null, does not take ownership
-fn grainlift_module_declare_data_in_func(m: *mut grainliftModule, data_id: grainliftDataId, b: *mut grainliftFunctionBuilder) -> grainliftGlobalValue {
+fn grainlift_module_declare_data_in_func(m: *mut grainliftObjectModule, data_id: grainliftDataId, b: *mut grainliftFunctionBuilder) -> grainliftGlobalValue {
 	if m.is_null() || b.is_null() { return grainliftGlobalValue::default(); }
 	let gv = module!(m).declare_data_in_func(data_id.into(), &mut func_builder!(b).builder.func);
 	gv.into()
@@ -163,7 +163,7 @@ fn grainlift_module_declare_data_in_func(m: *mut grainliftModule, data_id: grain
 
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `b` - non-null, does not take ownership
-fn grainlift_module_declare_func_in_func(m: *mut grainliftModule, func_id: grainliftFuncId, b: *mut grainliftFunctionBuilder) -> grainliftFuncRef {
+fn grainlift_module_declare_func_in_func(m: *mut grainliftObjectModule, func_id: grainliftFuncId, b: *mut grainliftFunctionBuilder) -> grainliftFuncRef {
 	if m.is_null() || b.is_null() { return grainliftFuncRef::default(); }
 	let fr = module!(m).declare_func_in_func(func_id.into(), &mut func_builder!(b).builder.func);
 	fr.into()
@@ -172,7 +172,7 @@ fn grainlift_module_declare_func_in_func(m: *mut grainliftModule, func_id: grain
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `name` - non-null, valid null-terminated UTF-8 string
 /// * `sig` - non-null, does not take ownership
-fn grainlift_module_declare_function(m: *mut grainliftModule, name: *const c_char, linkage: GrainliftLinkage, sig: *mut grainliftSignature) -> grainliftFuncId {
+fn grainlift_module_declare_function(m: *mut grainliftObjectModule, name: *const c_char, linkage: GrainliftLinkage, sig: *mut grainliftSignature) -> grainliftFuncId {
 	if m.is_null() || name.is_null() || sig.is_null() { return grainliftFuncId::default(); }
 	let name = match CStr::from_ptr(name).to_str() { Ok(s) => s, Err(_) => return grainliftFuncId::default() };
 	match module!(m).declare_function(name, linkage.into(), sig!(sig)) {
@@ -183,7 +183,7 @@ fn grainlift_module_declare_function(m: *mut grainliftModule, name: *const c_cha
 
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `data_desc` - non-null, does not take ownership
-fn grainlift_module_define_data(m: *mut grainliftModule, data_id: grainliftDataId, data_desc: *const grainliftDataIdDescription) -> GrainliftErrorCode {
+fn grainlift_module_define_data(m: *mut grainliftObjectModule, data_id: grainliftDataId, data_desc: *const grainliftDataIdDescription) -> GrainliftErrorCode {
 	if m.is_null() || data_desc.is_null() { return GrainliftErrorCode::NullPointer; }
 	match module!(m).define_data(data_id.into(), grainliftDataIdDescription::from_ptr(data_desc as *mut _)) {
 		Ok(_) => GrainliftErrorCode::Ok,
@@ -193,7 +193,7 @@ fn grainlift_module_define_data(m: *mut grainliftModule, data_id: grainliftDataI
 
 ffi_fn!(/// * `m` - non-null, does not take ownership
 /// * `ctx` - non-null, does not take ownership
-fn grainlift_module_define_function(m: *mut grainliftModule, func_id: grainliftFuncId, ctx: *mut grainliftContext) -> GrainliftErrorCode {
+fn grainlift_module_define_function(m: *mut grainliftObjectModule, func_id: grainliftFuncId, ctx: *mut grainliftContext) -> GrainliftErrorCode {
 	if m.is_null() || ctx.is_null() { return GrainliftErrorCode::NullPointer; }
 	match module!(m).define_function(func_id.into(), &mut grainliftContext::from_ptr(ctx)) {
 		Ok(_) => GrainliftErrorCode::Ok,
@@ -203,9 +203,9 @@ fn grainlift_module_define_function(m: *mut grainliftModule, func_id: grainliftF
 
 ffi_fn!(/// * `m` - non-null, transfers ownership
 /// * result must be freed with `grainlift_object_product_free`.
-fn grainlift_module_finish(m: *mut grainliftModule) -> *mut grainliftObjectProduct {
+fn grainlift_module_finish(m: *mut grainliftObjectModule) -> *mut grainliftObjectProduct {
 	if m.is_null() { return std::ptr::null_mut(); }
-	grainliftObjectProduct::into_ptr(grainliftModule::take_ptr(m).finish())
+	grainliftObjectProduct::into_ptr(grainliftObjectModule::take_ptr(m).finish())
 });
 
 ffi_fn!(/// * `product` - non-null, transfers ownership

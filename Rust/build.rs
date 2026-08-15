@@ -2,6 +2,11 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() {
+	let target = std::env::var("TARGET").unwrap_or_default();
+	if target.contains("windows") {
+		println!("cargo:rustc-link-lib=ntdll");
+	}
+
 	let manifiest = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap());
 
 	let config = cbindgen::Config::from_file(manifiest.join("cbindgen.toml"))

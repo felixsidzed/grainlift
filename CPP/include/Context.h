@@ -27,5 +27,7 @@ namespace GRAINLIFT_NS {
 
 		size_t compiledCodeSize();
 		std::vector<uint8_t> compiledCode();
+
+		std::string display() const;
 	};
 }

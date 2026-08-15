@@ -22,6 +22,7 @@ namespace GRAINLIFT_NS {
 		explicit ISA(grainliftIsa* raw) : raw(raw) {};
 
 		uint8_t pointerBits() const;
+		std::string display() const;
 
 		grainliftIsa* release() {
 			grainliftIsa* p = raw;

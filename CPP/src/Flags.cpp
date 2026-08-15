@@ -25,6 +25,15 @@ namespace GRAINLIFT_NS {
 		return *this;
 	}
 
+	std::string Flags::display() const {
+		char* s = grainlift_display_flags(raw);
+		if (!s)
+			return {};
+		std::string result(s);
+		grainlift_string_free(s);
+		return result;
+	}
+
 	FlagsBuilder::FlagsBuilder() : raw(grainlift_flags_builder_new()) {}
 
 	FlagsBuilder::~FlagsBuilder() {

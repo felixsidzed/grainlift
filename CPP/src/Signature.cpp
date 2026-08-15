@@ -33,4 +33,13 @@ namespace GRAINLIFT_NS {
 	void Signature::addReturn(Type ty) {
 		grainlift_signature_add_return(raw, (GrainliftType)ty);
 	}
+
+	std::string Signature::display() const {
+		char* s = grainlift_display_signature(raw);
+		if (!s)
+			return {};
+		std::string result(s);
+		grainlift_string_free(s);
+		return result;
+	}
 }

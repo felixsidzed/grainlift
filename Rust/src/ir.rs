@@ -1,7 +1,7 @@
 #![allow(unsafe_op_in_unsafe_fn)]
 
+use std::ffi::CStr;
 use std::os::raw::c_char;
-use std::ffi::{CStr, CString};
 
 use cranelift_codegen::isa::{CallConv};
 use cranelift_codegen::ir::{self, AbiParam, StackSlot, condcodes::*};
@@ -243,13 +243,6 @@ fn grainlift_function_new(name: *const c_char, sig: *mut grainliftSignature) -> 
 pub unsafe extern "C" fn grainlift_function_free(f: *mut grainliftFunction) {
 	grainliftFunction::free_ptr(f);
 }
-
-ffi_fn!(/// * `func` - non-null, does not take ownership
-fn grainlift_function_display(func: *mut grainliftFunction) -> *mut c_char {
-	if func.is_null() { return std::ptr::null_mut(); }
-	let s = grainliftFunction::from_ptr(func).to_string();
-	CString::new(s).unwrap_or_default().into_raw()
-});
 
 // ######################################## FunctionBuilderContext
 

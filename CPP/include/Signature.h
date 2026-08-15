@@ -1,5 +1,7 @@
 #pragma once
 
+#include <string>
+
 #include "Types.h"
 
 struct grainliftSignature;
@@ -19,5 +21,7 @@ namespace GRAINLIFT_NS {
 
         void addParam(Type ty);
         void addReturn(Type ty);
+
+        std::string display() const;
     };
 }

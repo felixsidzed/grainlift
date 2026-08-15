@@ -206,9 +206,9 @@ typedef struct grainliftDataId {
     uint32_t id;
 } grainliftDataId;
 
-typedef struct grainliftModule {
+typedef struct grainliftObjectModule {
     uint8_t _opaque[1];
-} grainliftModule;
+} grainliftObjectModule;
 
 typedef struct grainliftGlobalValue {
     uint32_t id;
@@ -787,6 +787,41 @@ void grainlift_data_desc_set_segment_section(struct grainliftDataIdDescription *
 void grainlift_data_desc_set_used(struct grainliftDataIdDescription *d, bool used);
 
 /**
+ * * `ctx` - non-null, does not take ownership
+ * * result must be freed with `grainlift_display_free`.
+ */
+char *grainlift_display_context(struct grainliftContext *ctx);
+
+/**
+ * * `f` - non-null, does not take ownership
+ * * result must be freed with `grainlift_display_free`.
+ */
+char *grainlift_display_flags(struct grainliftFlags *f);
+
+/**
+ * * `s` - non-null, transfers ownership
+ */
+void grainlift_display_free(char *s);
+
+/**
+ * * `func` - non-null, does not take ownership
+ * * result must be freed with `grainlift_display_free`.
+ */
+char *grainlift_display_function(struct grainliftFunction *func);
+
+/**
+ * * `isa` - non-null, does not take ownership
+ * * result must be freed with `grainlift_display_free`.
+ */
+char *grainlift_display_isa(struct grainliftIsa *isa);
+
+/**
+ * * `sig` - non-null, does not take ownership
+ * * result must be freed with `grainlift_display_free`.
+ */
+char *grainlift_display_signature(struct grainliftSignature *sig);
+
+/**
  * * `b` - non-null, transfers ownership
  * * result must be freed with `grainlift_flags_free`.
  */
@@ -843,11 +878,6 @@ void grainlift_function_builder_free(struct grainliftFunctionBuilder *b);
 struct grainliftFunctionBuilder *grainlift_function_builder_new(struct grainliftFunction *func, struct grainliftFunctionBuilderContext *fbCtx);
 
 /**
- * * `func` - non-null, does not take ownership
- */
-char *grainlift_function_display(struct grainliftFunction *func);
-
-/**
  * * `f` - non-null, transfers ownership
  */
 void grainlift_function_free(struct grainliftFunction *f);
@@ -881,7 +911,7 @@ const char *grainlift_last_error_message(void);
  * * `m` - non-null, does not take ownership
  * * `name` - non-null, valid null-terminated UTF-8 string
  */
-struct grainliftDataId grainlift_module_declare_data(struct grainliftModule *m,
+struct grainliftDataId grainlift_module_declare_data(struct grainliftObjectModule *m,
                                                      const char *name,
                                                      enum GrainliftLinkage linkage,
                                                      bool writable,
@@ -891,7 +921,7 @@ struct grainliftDataId grainlift_module_declare_data(struct grainliftModule *m,
  * * `m` - non-null, does not take ownership
  * * `b` - non-null, does not take ownership
  */
-struct grainliftGlobalValue grainlift_module_declare_data_in_func(struct grainliftModule *m,
+struct grainliftGlobalValue grainlift_module_declare_data_in_func(struct grainliftObjectModule *m,
                                                                   struct grainliftDataId dataId,
                                                                   struct grainliftFunctionBuilder *b);
 
@@ -899,7 +929,7 @@ struct grainliftGlobalValue grainlift_module_declare_data_in_func(struct grainli
  * * `m` - non-null, does not take ownership
  * * `b` - non-null, does not take ownership
  */
-struct grainliftFuncRef grainlift_module_declare_func_in_func(struct grainliftModule *m,
+struct grainliftFuncRef grainlift_module_declare_func_in_func(struct grainliftObjectModule *m,
                                                               struct grainliftFuncId funcId,
                                                               struct grainliftFunctionBuilder *b);
 
@@ -908,7 +938,7 @@ struct grainliftFuncRef grainlift_module_declare_func_in_func(struct grainliftMo
  * * `name` - non-null, valid null-terminated UTF-8 string
  * * `sig` - non-null, does not take ownership
  */
-struct grainliftFuncId grainlift_module_declare_function(struct grainliftModule *m,
+struct grainliftFuncId grainlift_module_declare_function(struct grainliftObjectModule *m,
                                                          const char *name,
                                                          enum GrainliftLinkage linkage,
                                                          struct grainliftSignature *sig);
@@ -917,7 +947,7 @@ struct grainliftFuncId grainlift_module_declare_function(struct grainliftModule 
  * * `m` - non-null, does not take ownership
  * * `data_desc` - non-null, does not take ownership
  */
-GrainliftErrorCode grainlift_module_define_data(struct grainliftModule *m,
+GrainliftErrorCode grainlift_module_define_data(struct grainliftObjectModule *m,
                                                 struct grainliftDataId dataId,
                                                 const struct grainliftDataIdDescription *dataDesc);
 
@@ -925,24 +955,24 @@ GrainliftErrorCode grainlift_module_define_data(struct grainliftModule *m,
  * * `m` - non-null, does not take ownership
  * * `ctx` - non-null, does not take ownership
  */
-GrainliftErrorCode grainlift_module_define_function(struct grainliftModule *m, struct grainliftFuncId funcId, struct grainliftContext *ctx);
+GrainliftErrorCode grainlift_module_define_function(struct grainliftObjectModule *m, struct grainliftFuncId funcId, struct grainliftContext *ctx);
 
 /**
  * * `m` - non-null, transfers ownership
  * * result must be freed with `grainlift_object_product_free`.
  */
-struct grainliftObjectProduct *grainlift_module_finish(struct grainliftModule *m);
+struct grainliftObjectProduct *grainlift_module_finish(struct grainliftObjectModule *m);
 
 /**
  * * `m` - non-null, transfers ownership
  */
-void grainlift_module_free(struct grainliftModule *m);
+void grainlift_module_free(struct grainliftObjectModule *m);
 
 /**
  * * `builder` - non-null, transfers ownership
  * * result must be freed with `grainlift_module_free`.
  */
-struct grainliftModule *grainlift_module_new(struct grainliftObjectBuilder *builder);
+struct grainliftObjectModule *grainlift_module_new(struct grainliftObjectBuilder *builder);
 
 /**
  * * `ob` - non-null, transfers ownership

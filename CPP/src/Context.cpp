@@ -47,4 +47,13 @@ namespace GRAINLIFT_NS {
 		checkError((ErrorCode)code);
 		return buf;
 	}
+
+	std::string Context::display() const {
+		char* s = grainlift_display_context(raw);
+		if (!s)
+			return {};
+		std::string result(s);
+		grainlift_string_free(s);
+		return result;
+	}
 }

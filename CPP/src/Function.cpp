@@ -31,7 +31,7 @@ namespace GRAINLIFT_NS {
 	}
 
 	std::string Function::display() const {
-		char* s = grainlift_function_display(raw);
+		char* s = grainlift_display_function(raw);
 		if (!s)
 			return {};
 		std::string result(s);

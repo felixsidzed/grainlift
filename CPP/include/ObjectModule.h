@@ -11,7 +11,7 @@
 #include "DataDescription.h"
 #include "FunctionBuilder.h"
 
-struct grainliftModule;
+struct grainliftObjectModule;
 struct grainliftObjectBuilder;
 struct grainliftObjectProduct;
 
@@ -46,17 +46,17 @@ namespace GRAINLIFT_NS {
 		grainliftObjectBuilder* release();
 	};
 
-	class Module {
+	class ObjectModule {
 	public:
-		grainliftModule* raw = nullptr;
+		grainliftObjectModule* raw = nullptr;
 
-		explicit Module(ObjectBuilder&& builder);
-		~Module();
+		explicit ObjectModule(ObjectBuilder&& builder);
+		~ObjectModule();
 
-		Module(const Module&) = delete;
-		Module(Module&& other) noexcept;
-		Module& operator=(const Module&) = delete;
-		Module& operator=(Module&& other) noexcept;
+		ObjectModule(const ObjectModule&) = delete;
+		ObjectModule(ObjectModule&& other) noexcept;
+		ObjectModule& operator=(const ObjectModule&) = delete;
+		ObjectModule& operator=(ObjectModule&& other) noexcept;
 
 		DataId declareData(const std::string& name, Linkage linkage, bool writable, bool tls);
 		FuncId declareFunction(const std::string& name, Linkage linkage, const Signature& sig);

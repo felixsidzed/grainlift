@@ -1,4 +1,4 @@
-#include "Module.h"
+#include "ObjectModule.h"
 
 #include "Error.h"
 #include "grainlift.h"
@@ -61,16 +61,16 @@ namespace GRAINLIFT_NS {
 		return p;
 	}
 
-	Module::Module(ObjectBuilder&& builder) : raw(grainlift_module_new(builder.release())) {}
+	ObjectModule::ObjectModule(ObjectBuilder&& builder) : raw(grainlift_module_new(builder.release())) {}
 
-	Module::~Module() {
+	ObjectModule::~ObjectModule() {
 		if (raw)
 			grainlift_module_free(raw);
 	}
 
-	Module::Module(Module&& other) noexcept : raw(other.raw) { other.raw = nullptr; }
+	ObjectModule::ObjectModule(ObjectModule&& other) noexcept : raw(other.raw) { other.raw = nullptr; }
 
-	Module& Module::operator=(Module&& other) noexcept {
+	ObjectModule& ObjectModule::operator=(ObjectModule&& other) noexcept {
 		if (this != &other) {
 			if (raw)
 				grainlift_module_free(raw);
@@ -80,33 +80,33 @@ namespace GRAINLIFT_NS {
 		return *this;
 	}
 
-	DataId Module::declareData(const std::string& name, Linkage linkage, bool writable, bool tls) {
+	DataId ObjectModule::declareData(const std::string& name, Linkage linkage, bool writable, bool tls) {
 		return DataId(grainlift_module_declare_data(raw, name.c_str(), (GrainliftLinkage)linkage, writable, tls));
 	}
 
-	FuncId Module::declareFunction(const std::string& name, Linkage linkage, const Signature& sig) {
+	FuncId ObjectModule::declareFunction(const std::string& name, Linkage linkage, const Signature& sig) {
 		return FuncId(grainlift_module_declare_function(raw, name.c_str(), (GrainliftLinkage)linkage, sig.raw));
 	}
 
-	GlobalValue Module::declareDataInFunc(DataId dataId, FunctionBuilder& builder) {
+	GlobalValue ObjectModule::declareDataInFunc(DataId dataId, FunctionBuilder& builder) {
 		return GlobalValue(grainlift_module_declare_data_in_func(raw, dataId, builder.raw));
 	}
 
-	FuncRef Module::declareFuncInFunc(FuncId funcId, FunctionBuilder& builder) {
+	FuncRef ObjectModule::declareFuncInFunc(FuncId funcId, FunctionBuilder& builder) {
 		return FuncRef(grainlift_module_declare_func_in_func(raw, funcId, builder.raw));
 	}
 
-	void Module::defineData(DataId dataId, const DataDescription& desc) {
+	void ObjectModule::defineData(DataId dataId, const DataDescription& desc) {
 		auto code = grainlift_module_define_data(raw, dataId, desc.raw);
 		checkError((ErrorCode)code);
 	}
 
-	void Module::defineFunction(FuncId funcId, const Context& ctx) {
+	void ObjectModule::defineFunction(FuncId funcId, const Context& ctx) {
 		auto code = grainlift_module_define_function(raw, funcId, ctx.raw);
 		checkError((ErrorCode)code);
 	}
 
-	ObjectProduct Module::finish() {
+	ObjectProduct ObjectModule::finish() {
 		grainliftObjectProduct* p = grainlift_module_finish(raw);
 		raw = nullptr;
 		return ObjectProduct(p);
